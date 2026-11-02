@@ -460,7 +460,6 @@ async function scrobbleSelected(withAlbum = true) {
         + '\nPress OK to save these scrobbles.'
     );
     if (!confirmation) {
-        alert('Scrobble cancelled');
         for (const input of document.querySelectorAll('#scrobbles-list input[type="checkbox"]')) {
             input.disabled = false;
         }
@@ -478,16 +477,14 @@ async function scrobbleSelected(withAlbum = true) {
     const { accepted, ignored } = response.scrobbles['@attr'];
     const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
     const nonOkScrobbles = scrobbleResults.filter(scrobble => scrobble.ignoredMessage.code != '0');
-    alert(
-        `Scrobbled ${accepted} tracks (${ignored > 0 ? `${ignored} ignored` : 'all successful'}).\n`
-        + (nonOkScrobbles.length
-            ? 'Problems:\n'
+    if (nonOkScrobbles.length) {
+        alert('Problems:\n'
             + nonOkScrobbles.map(scrobble => {
                 const { artist, album, track, ignoredMessage } = scrobble;
                 return ` - ${artist['#text']}${album ? ` / ${album['#text']}` : ''} - ${track['#text']}: ${ignoredMessage['#text']}`;
             }).join('\n')
-            : '')
-    );
+        );
+    }
     for (const input of inputs) {
         input.disabled = false;
     }
