@@ -42,7 +42,7 @@ function formatLastfmUrl(url, user) {
     const urlParts = url.replace(/^.+\/music\/(\+noredirect\/)?/, '').split('/');
     const [artist, album, track] = urlParts;
     const decodePart = part => decodeURIComponent(part).replace(/\+/g, ' ');
-    const base = user ? `/user/${user}/library/music` : '/music'
+    const base = user ? `user/${user}/library/music` : 'music'
     return (
         `<b><a href="https://last.fm/${base}/${artist}">${decodePart(artist)}</a></b>`
         + (album && album !== '_' ? ` / <a href="https://last.fm/${base}/${artist}/${album}">${decodePart(album)}</a>` : '')
@@ -237,7 +237,7 @@ async function formGetTaggedTracks() {
     const fmtTags = tags => linkTags(tags).map(tag => `"${tag}"`).join(mode === 'and' ? ' + ' : ' / ');
     const desc = `From ${username} tagged ${fmtTags(tags)} ${tagsExclude.length ? ` and not ${fmtTags(tagsExclude)}` : ''}`;
     const plainContent = tracks.join(', ');
-    const fmtdContent = `<ul>${sort(trackURLs.map(formatLastfmUrl)).map(track => `<li>${track}</li>`).join('')}</ul>`;
+    const fmtdContent = `<ul>${sort(trackURLs.map(url => formatLastfmUrl(url))).map(track => `<li>${track}</li>`).join('')}</ul>`;
     $('#matchedtracks_subtitle').html(desc);
     $('#matchedtracks_plain').html(plainContent);
     $('#matchedtracks_formatted').html(fmtdContent);
@@ -265,7 +265,7 @@ async function formGetLikedTracks() {
 
     const desc = `${username}'s <a href="https://www.last.fm/user/${username}/loved">liked tracks</a>`;
     const plainContent = tracks.join(', ');
-    const fmtdContent = `<ul>${sort(trackURLs.map(formatLastfmUrl)).map(track => `<li>${track}</li>`).join('')}</ul>`;
+    const fmtdContent = `<ul>${sort(trackURLs.map(url => formatLastfmUrl(url))).map(track => `<li>${track}</li>`).join('')}</ul>`;
     $('#matchedtracks_subtitle').html(desc);
     $('#matchedtracks_plain').html(plainContent);
     $('#matchedtracks_formatted').html(fmtdContent);
