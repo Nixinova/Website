@@ -497,10 +497,13 @@ async function scrobbleSelected(withAlbum = true) {
 
 /** @type {{ [name: string]: Array<{ index: number, trackArtist: string, trackTitle: string, albumArtist: string, albumTitle: string, length: `${number}:${number}` }> }} */
 let userTrackLists = {};
+
 async function loadUploadedFile() {
     const [file] = $('#trackListFile').getElement().files;
     const contents = await file.text();
     userTrackLists = JSON.parse(contents);
+    $('#loadUploadedFile').addClass('hide');
+    updateAlbumLibrary();
 }
 
 function showCreateNewTrackListForm() {
@@ -510,17 +513,18 @@ function showCreateNewTrackListForm() {
 }
 
 function saveTrackList() {
-    const name = $('#trackListName').val();
+    const albumTitle = $('#trackListName').val();
     const albumArtist = $('#trackListArtist').val();
     const side = $('#trackListSide').val();
     const contents = $('#trackListTextarea').val();
+    const name = albumTitle + (side ? ` (Side ${side})` : '');
     userTrackLists[name] = [];
     const lines = contents.match(/^\S+\s+.+\s+\d+:\d+$/gm);
     for (const line of lines) {
         const index = line.match(/^\S+/)[0];
         const length = line.match(/\d+:\d+$/)[0];
         const trackTitle = line.replace(index, '').replace(length, '').trim();
-        userTrackLists[name].push({ index, trackArtist: albumArtist, trackTitle, albumArtist, albumTitle: name, length });
+        userTrackLists[name].push({ index, trackArtist: albumArtist, trackTitle, albumArtist, albumTitle, length });
     }
     $('#trackListName').val('');
     $('#trackListArtist').val('');
@@ -529,6 +533,7 @@ function saveTrackList() {
     $('#createTrackListForm').addClass('hide');
     $('#createNewTrackList').removeClass('hide');
     $('#createdTrackListNotice').removeClass('hide');
+    updateAlbumLibrary();
 }
 
 function downloadTrackLists() {
@@ -541,6 +546,46 @@ function downloadTrackLists() {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+}
+
+function updateAlbumLibrary() {
+    let html = '<h4>Track lists</h4>';
+    for (const [name, data] of Object.entries(userTrackLists)) {
+        html += `<li>
+            <strong>${name}</strong> by ${data[0].albumArtist}
+            <button onclick="scrobbleSavedTrackList('${name}')">Scrobble</button>
+        </li>`;
+    }
+    $('#albumLibrary').html(`<ul>${html}</ul>`);
+}
+
+// note: we save scrobbles into the future
+async function scrobbleSavedTrackList(trackListNameWithSide) {
+    const trackListData = userTrackLists[trackListNameWithSide];
+    const postData = {};
+    let runtimeSecs = 0;
+    const now = new Date().getTime() / 1000; // time is utc seconds
+    trackListData.forEach((item, i) => {
+        postData[`artist[${i}]`] = item.trackArtist;
+        postData[`album[${i}]`] = item.albumTitle;
+        postData[`track[${i}]`] = item.trackTitle;
+        postData[`timestamp[${i}]`] = Math.floor(now + runtimeSecs);
+
+        // increment elapsed time
+        const [min, sec] = item.length.split(':').map(Number);
+        runtimeSecs += min * 60 + sec;
+    });
+    const response = await sendPostRequest({ method: 'track.scrobble', postData });
+    const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
+    const nonOkScrobbles = scrobbleResults.filter(scrobble => scrobble.ignoredMessage.code != '0');
+    if (nonOkScrobbles.length) {
+        alert('Problem occurred when scrobbling:\n'
+            + nonOkScrobbles.map(scrobble => {
+                const { artist, album, track, ignoredMessage } = scrobble;
+                return ` - ${artist['#text']}${album ? ` / ${album['#text']}` : ''} - ${track['#text']}: ${ignoredMessage['#text']}`;
+            }).join('\n')
+        );
+    }
 }
 
 /* Copyright © Nixinova 2026 */

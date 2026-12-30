@@ -92,15 +92,18 @@ js: lastfm.js
     <p>Scrobble from one of your saved track lists</p>
 
     <div style="display:flex;">
-        <form action="javascript:loadUploadedFile()" style="margin: auto;">
+        <form action="javascript:loadUploadedFile()" id="loadUploadedFile" style="margin: auto;">
             <p>Upload track list library</p>
             <input type="file" id="trackListFile">
+            <button>Submit</button>
         </form>
     </div>
     <br />
     <div style="display:flex;flex-direction:column;">
         <div style="margin:auto;">
-            <p id="createdTrackListNotice" class="hide" style="font-size:small;font-style:italic;">Saved track list successfully</p>
+            <p id="createdTrackListNotice" class="hide" style="font-size:small;font-style:italic;">
+                Saved track list successfully
+            </p>
         </div>
         <button type="button" id="createNewTrackList" onclick="showCreateNewTrackListForm()" style="margin:auto;">
             Create new track list
@@ -131,6 +134,10 @@ js: lastfm.js
             <br />
             <button>Save to library</button>
         </form>
+    </div>
+    <br />
+    <div style="display:flex;">
+        <div id="albumLibrary" style="margin: auto;"></div>
     </div>
     <br />
     <div style="display:flex;">
