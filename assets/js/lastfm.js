@@ -503,14 +503,32 @@ async function loadUploadedFile() {
     userTrackLists = JSON.parse(contents);
 }
 
+function showCreateNewTrackListForm() {
+    $('#createTrackListForm').removeClass('hide');
+    $('#createNewTrackList').addClass('hide');
+    $('#createdTrackListNotice').addClass('hide');
+}
+
 function saveTrackList() {
     const name = $('#trackListName').val();
+    const albumArtist = $('#trackListArtist').val();
+    const side = $('#trackListSide').val();
     const contents = $('#trackListTextarea').val();
     userTrackLists[name] = [];
-    contents.split('\n').forEach((line) => {
-        const [index, trackArtist, trackTitle, albumArtist, albumTitle, length] = line.split(';');
-        userTrackLists[name].push({ index, trackArtist, trackTitle,albumArtist, albumTitle, length });
-    })
+    const lines = contents.match(/^\S+\s+.+\s+\d+:\d+$/gm);
+    for (const line of lines) {
+        const index = line.match(/^\S+/)[0];
+        const length = line.match(/\d+:\d+$/)[0];
+        const trackTitle = line.replace(index, '').replace(length, '').trim();
+        userTrackLists[name].push({ index, trackArtist: albumArtist, trackTitle, albumArtist, albumTitle: name, length });
+    }
+    $('#trackListName').val('');
+    $('#trackListArtist').val('');
+    $('#trackListSide').val('');
+    $('#trackListTextarea').val('');
+    $('#createTrackListForm').addClass('hide');
+    $('#createNewTrackList').removeClass('hide');
+    $('#createdTrackListNotice').removeClass('hide');
 }
 
 function downloadTrackLists() {

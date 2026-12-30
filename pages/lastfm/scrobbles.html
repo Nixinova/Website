@@ -98,20 +98,36 @@ js: lastfm.js
         </form>
     </div>
     <br />
-    <div style="display:flex;">
-        <button type="button" onclick="$('#createTrackListForm').removeClass('hide');this.classList.add('hide');"
-            style="margin:auto;">
+    <div style="display:flex;flex-direction:column;">
+        <div style="margin:auto;">
+            <p id="createdTrackListNotice" class="hide" style="font-size:small;font-style:italic;">Saved track list successfully</p>
+        </div>
+        <button type="button" id="createNewTrackList" onclick="showCreateNewTrackListForm()" style="margin:auto;">
             Create new track list
         </button>
         <form action="javascript:saveTrackList()" style="margin: auto;" id="createTrackListForm" class="hide">
             <p>Create new track list</p>
             <label>
                 <span>Name:</span>
-                <input type="text" id="trackListName">
+                <input type="text" id="trackListName" placeholder="Baz (Qux Edition)">
+            </label>
+            <label>
+                <span>Artist:</span>
+                <input type="text" id="trackListArtist" placeholder="The Foo Bars">
+            </label>
+            <br />
+            <label>
+                <span>Side:</span>
+                <input type="text" id="trackListSide">
             </label>
             <br />
             <textarea id="trackListTextarea" style="width:500px;height:250px;"
-                placeholder="#; TrackArtist; TrackName; AlbumArtist; AlbumName; Length(mm:ss)"></textarea>
+                placeholder="A1 The First 3:24&#10;A2 Second Time 2:58"></textarea>
+            <br />
+            <label for="trackListTextarea">
+                <sup style="font-style:italic;">Can be copy/pasted from Discogs</sup>
+            </label>
+            <br />
             <br />
             <button>Save to library</button>
         </form>
