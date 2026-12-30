@@ -552,7 +552,7 @@ function updateAlbumLibrary() {
     for (const [name, data] of Object.entries(userTrackLists)) {
         html += `<li>
             <strong>${name}</strong> by ${data[0].albumArtist}
-            <button onclick="scrobbleSavedTrackList('${name}')">Scrobble</button>
+            <button onclick="scrobbleSavedTrackList('${name}')" id="scrobble_${encodeURIComponent(name)}">Scrobble</button>
         </li>`;
     }
     $('#albumLibrary').html(`<ul>${html}</ul>`);
@@ -574,6 +574,7 @@ async function scrobbleSavedTrackList(trackListNameWithSide) {
         const [min, sec] = item.length.split(':').map(Number);
         runtimeSecs += min * 60 + sec;
     });
+    $(`#scrobble_${encodeURIComponent(trackListNameWithSide)}`).html('Scrobbling...');
     const response = await sendPostRequest({ method: 'track.scrobble', ...postData });
     const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
     const nonOkScrobbles = scrobbleResults.filter(scrobble => scrobble.ignoredMessage.code != '0');
@@ -585,6 +586,7 @@ async function scrobbleSavedTrackList(trackListNameWithSide) {
             }).join('\n')
         );
     }
+    $(`#scrobble_${encodeURIComponent(trackListNameWithSide)}`).html('Scrobble again');
 }
 
 /* Copyright © Nixinova 2026 */
