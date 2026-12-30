@@ -522,7 +522,7 @@ function saveTrackList() {
     for (const line of lines) {
         const index = line.match(/^\S+/)[0];
         const length = line.match(/\d+:\d+$/)[0];
-        const trackTitle = line.replace(index, '').replace(length, '').trim();
+        const trackTitle = line.replace(index, '').replace(length, '').replace(/^.+–/, '').trim();
         userTrackLists[name].push({ index, trackArtist: albumArtist, trackTitle, albumArtist, albumTitle, length });
     }
     $('#trackListName').val('');
