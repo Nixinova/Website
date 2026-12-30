@@ -474,7 +474,6 @@ async function scrobbleSelected(withAlbum = true) {
             [`timestamp[${i}]`]: Math.floor(item.date.getTime() / 1000),
         }))),
     });
-    const { accepted, ignored } = response.scrobbles['@attr'];
     const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
     const nonOkScrobbles = scrobbleResults.filter(scrobble => scrobble.ignoredMessage.code != '0');
     if (nonOkScrobbles.length) {
@@ -575,7 +574,7 @@ async function scrobbleSavedTrackList(trackListNameWithSide) {
         const [min, sec] = item.length.split(':').map(Number);
         runtimeSecs += min * 60 + sec;
     });
-    const response = await sendPostRequest({ method: 'track.scrobble', postData });
+    const response = await sendPostRequest({ method: 'track.scrobble', ...postData });
     const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
     const nonOkScrobbles = scrobbleResults.filter(scrobble => scrobble.ignoredMessage.code != '0');
     if (nonOkScrobbles.length) {
