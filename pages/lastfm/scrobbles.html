@@ -31,7 +31,7 @@ js: lastfm.js
     }
 
     #scrobbles-list {
-        width: 80%;
+        width: 50%;
         height: 400px;
         margin: 1em auto;
         border: 2px solid;
@@ -40,7 +40,6 @@ js: lastfm.js
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.18.0/js/md5.min.js"></script>
 <h1>Scrobbling</h1>
-<p>Steal scrobbles from another user on Last.fm</p>
 
 <div style="display:flex;">
     <form action="javascript:void(0)" onsubmit="getRequestToken()" style="margin: 0 auto 1em;">
@@ -52,19 +51,43 @@ js: lastfm.js
 </div>
 
 <div style="display:flex;">
-    <form action="javascript:void(0)" onsubmit="loadUserScrobbles()" style="margin: auto;">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" required>
-        <button type="submit">Load Scrobbles</button>
+    <form action="javascript:changeFetchForm()" style="margin: auto;">
+        <label>
+            <span>Method</span>
+            <select id="scrobble-method">
+                <option value="scrobbleFromUser">Scrobble from User</option>
+                <option value="scrobbleSavedTrackList">Scrobble from Record</option>
+            </select>
+        </label>
+        <button type="submit">Load Form</button>
     </form>
 </div>
 
-<h3 id="scrobbles-title"></h3>
-<output id="scrobbles-list"></output>
+<div id="scrobbleFromUser_form" class="hide toggleable-form">
+    <p>Steal scrobbles from another user on Last.fm</p>
 
-<div style="display:flex;">
-    <form action="javascript:void(0)" style="margin: auto;">
-        <button id="commit-scrobbles-exact" onclick="scrobbleSelected(true)" class="enableOnAuthenticated" disabled>Scrobble (exact)</button>
-        <button id="commit-scrobbles-albumless" onclick="scrobbleSelected(false)" class="enableOnAuthenticated" disabled>Scrobble (without album)</button>
-    </form>
+    <div style="display:flex;">
+        <form action="javascript:void(0)" onsubmit="loadUserScrobbles()" style="margin: auto;">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+            <button type="submit">Load Scrobbles</button>
+        </form>
+    </div>
+
+    <h3 id="scrobbles-title"></h3>
+    <output id="scrobbles-list"></output>
+
+    <div style="display:flex;">
+        <form action="javascript:void(0)" style="margin: auto;">
+            <button id="commit-scrobbles-exact" onclick="scrobbleSelected(true)" class="enableOnAuthenticated"
+                disabled>Scrobble (exact)</button>
+            <button id="commit-scrobbles-albumless" onclick="scrobbleSelected(false)" class="enableOnAuthenticated"
+                disabled>Scrobble (without album)</button>
+        </form>
+    </div>
+
+</div>
+
+<div id="scrobbleSavedTrackList_form" class="hide toggleable-form">
+    <p>Scrobble from one of your saved track lists</p>
 </div>
