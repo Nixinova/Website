@@ -552,7 +552,10 @@ function updateAlbumLibrary() {
     for (const [name, data] of Object.entries(userTrackLists)) {
         html += `<li>
             <strong>${name}</strong> by ${data[0].albumArtist}
-            <button onclick="scrobbleSavedTrackList('${name}')" id="scrobble_${name.replace(/\W/g, '_')}">Scrobble</button>
+            <button
+                onclick="scrobbleSavedTrackList('${name.replace(/'/g, '&apos;').replace(/"/g, '&quot;')}')"
+                id="scrobble_${name.replace(/\W/g, '_')}"
+            >Scrobble</button>
         </li>`;
     }
     $('#albumLibrary').html(`<ul>${html}</ul>`);
