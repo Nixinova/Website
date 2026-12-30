@@ -547,18 +547,20 @@ function downloadTrackLists() {
     URL.revokeObjectURL(url);
 }
 
+const scrobbleSelector = str => `scrobble_${str.replace(/\W/g, '_')}`;
+
 function updateAlbumLibrary() {
     let html = '<h4>Track lists</h4>';
     for (const [name, data] of Object.entries(userTrackLists)) {
         html += `<li>
             <strong>${name}</strong> by ${data[0].albumArtist}
-            <button
-                onclick="scrobbleSavedTrackList('${name.replace(/'/g, '&apos;').replace(/"/g, '&quot;')}')"
-                id="scrobble_${name.replace(/\W/g, '_')}"
-            >Scrobble</button>
+            <button type="button" id="${scrobbleSelector(name)}">Scrobble</button>
         </li>`;
     }
     $('#albumLibrary').html(`<ul>${html}</ul>`);
+    for (const name in userTrackLists) {
+        $(`#${scrobbleSelector(name)}`).getElement().addEventListener('click', () => scrobbleSavedTrackList(name));
+    }
 }
 
 // note: we save scrobbles into the future
@@ -577,7 +579,7 @@ async function scrobbleSavedTrackList(trackListNameWithSide) {
         const [min, sec] = item.length.split(':').map(Number);
         runtimeSecs += min * 60 + sec;
     });
-    const scrobbleBtn = $(`#scrobble_${trackListNameWithSide.replace(/\W/g, '_')}`);
+    const scrobbleBtn = $(`#${scrobbleSelector(trackListNameWithSide)}`);
     scrobbleBtn.html('Scrobbling...');
     const response = await sendPostRequest({ method: 'track.scrobble', ...postData });
     const scrobbleResults = Array.isArray(response.scrobbles.scrobble) ? response.scrobbles.scrobble : [response.scrobbles.scrobble]
