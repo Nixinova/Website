@@ -91,19 +91,35 @@ js: lastfm.js
 <div id="scrobbleSavedTrackList_form" class="hide toggleable-form">
     <p>Scrobble from one of your saved track lists</p>
 
-    <form action="javascript:loadUploadedFile()" style="margin: auto;">
-        <label>
-            <span>Upload track list library</span>
+    <div style="display:flex;">
+        <form action="javascript:loadUploadedFile()" style="margin: auto;">
+            <p>Upload track list library</p>
             <input type="file" id="trackListFile">
-        </label>
-    </form>
-    <form action="javascript:saveTrackList()" style="margin: auto;">
-        <label>
-            <span>Create new track list</span>
-            <input type="text" id="trackListName">
-            <textarea id="trackListTextarea" placeholder="#; TrackArtist; TrackName; AlbumArtist; AlbumName; Length(mm:ss)"></textarea>
-        </label>
-        <button>Save to library</button>
-    </form>
-    <button type="button" onclick="downloadTrackLists()">Download track list library</button>
+        </form>
+    </div>
+    <br />
+    <div style="display:flex;">
+        <button type="button" onclick="$('#createTrackListForm').removeClass('hide');this.classList.add('hide');"
+            style="margin:auto;">
+            Create new track list
+        </button>
+        <form action="javascript:saveTrackList()" style="margin: auto;" id="createTrackListForm" class="hide">
+            <p>Create new track list</p>
+            <label>
+                <span>Name:</span>
+                <input type="text" id="trackListName">
+            </label>
+            <br />
+            <textarea id="trackListTextarea" style="width:500px;height:250px;"
+                placeholder="#; TrackArtist; TrackName; AlbumArtist; AlbumName; Length(mm:ss)"></textarea>
+            <br />
+            <button>Save to library</button>
+        </form>
+    </div>
+    <br />
+    <div style="display:flex;">
+        <form action="javascript:void(0)" style="margin: auto;">
+            <button type="button" onclick="downloadTrackLists()">Download track list library</button>
+        </form>
+    </div>
 </div>

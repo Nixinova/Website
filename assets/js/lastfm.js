@@ -515,7 +515,7 @@ function saveTrackList() {
 
 function downloadTrackLists() {
     const contents = JSON.stringify(userTrackLists);
-    const filename = 'UserTrackLists-' + new Date().toISOString();
+    const filename = 'UserTrackLists-' + (+new Date()) + ' (nixinova.com).json';
     const blob = new Blob([contents], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
