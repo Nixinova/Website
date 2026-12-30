@@ -495,4 +495,34 @@ async function scrobbleSelected(withAlbum = true) {
     }
 }
 
+/** @type {{ [name: string]: Array<{ index: number, trackArtist: string, trackTitle: string, albumArtist: string, albumTitle: string, length: `${number}:${number}` }> }} */
+let userTrackLists = {};
+async function loadUploadedFile() {
+    const [file] = $('#trackListFile').getElement().files;
+    const contents = await file.text();
+    userTrackLists = JSON.parse(contents);
+}
+
+function saveTrackList() {
+    const name = $('#trackListName').val();
+    const contents = $('#trackListTextarea').val();
+    userTrackLists[name] = [];
+    contents.split('\n').forEach((line) => {
+        const [index, trackArtist, trackTitle, albumArtist, albumTitle, length] = line.split(';');
+        userTrackLists[name].push({ index, trackArtist, trackTitle,albumArtist, albumTitle, length });
+    })
+}
+
+function downloadTrackLists() {
+    const contents = JSON.stringify(userTrackLists);
+    const filename = 'UserTrackLists-' + new Date().toISOString();
+    const blob = new Blob([contents], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
 /* Copyright © Nixinova 2026 */
